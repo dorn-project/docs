@@ -1,0 +1,18 @@
+---
+import type { LayoutProps } from '@fumapress/astro/config';
+import type { app } from '../../press.config';
+import { DocsIsland } from '../components/docs-island';
+
+type Props = LayoutProps<typeof app, 'docs'>;
+const { island, page } = Astro.props;
+const editUrl = `https://github.com/dorn-project/dorn/edit/main/docs/${encodeURI(page.path)}`;
+---
+
+<DocsIsland
+  client:load
+  transition:persist="docs"
+  island={island}
+  editUrl={editUrl}
+>
+  <slot />
+</DocsIsland>
