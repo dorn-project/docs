@@ -1,0 +1,30 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Docs } from '../components/docs';
+import Document from '../layouts/document.astro';
+import { blob, commit, getSource } from '../lib/source';
+
+export const getStaticPaths = (async () => {
+  const source = await getSource();
+  return source.getPages().map((page) => ({
+    params: { slug: page.slugs.join('/') || undefined },
+    props: { page },
+  }));
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const source = await getSource();
+const tree = await source.serializePageTree(source.getPageTree());
+const renderer = await page.data.load();
+---
+<Document title={page.data.title} description={page.data.description} isIndex={page.slugs.length === 0}>
+  <Docs
+    client:load
+    pathname={Astro.url.pathname}
+    params={Astro.params}
+    tree={tree}
+    render={renderer.serialize()}
+    githubUrl={`${blob}/docs/${encodeURI(page.path)}`}
+    commit={commit}
+  />
+</Document>
