@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { createPress, recommendedPreset } from '@fumapress/astro/config';
 import { lucideIconsPlugin } from 'fumadocs-core/source/plugins/lucide-icons';
 import { remark } from 'remark';
@@ -8,7 +8,7 @@ import Docs from './src/layouts/Docs.astro';
 import { loadDocsSource, repoLinks, upstream, useTutorialAsHome } from './src/lib/source';
 
 const SITE_NAME = 'Dorn documentation';
-const wordmarkSvg = readFileSync(join(upstream, 'assets/dorn-wordmark.svg'), 'utf8');
+const wordmarkSvg = readFileSync(resolve('.dorn/public/dorn-wordmark.svg'), 'utf8');
 
 export const app = createPress(
   { docs: await loadDocsSource() },
