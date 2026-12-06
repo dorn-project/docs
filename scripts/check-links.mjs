@@ -5,18 +5,6 @@ import { join, relative, resolve } from 'node:path';
 const distDir = resolve('dist');
 const base = '/docs';
 
-// Temporary allowlist for Session R's pending reference pages on devin/1796567077-docs-reference.
-// Remove once those pages have merged to dorn main.
-const PENDING_REFERENCE_ALLOWLIST = new Set([
-  '/docs/reference/manifest/',
-  '/docs/reference/lockfile/',
-  '/docs/reference/recipe/',
-  '/docs/reference/registries/',
-  '/docs/reference/binary-cache/',
-  '/docs/reference/configuration/',
-  '/docs/reference/cli/init/',
-]);
-
 async function walkHtml(dir, out = []) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
@@ -49,10 +37,6 @@ for (const file of files) {
     const href = match[1];
     if (!href.startsWith(`${base}/`) && href !== base) continue;
     const pathname = href.split(/[?#]/, 1)[0];
-    const normalized = pathname.endsWith('/') || /\.[^/]+$/.test(pathname)
-      ? pathname
-      : `${pathname}/`;
-    if (PENDING_REFERENCE_ALLOWLIST.has(normalized)) continue;
     if (!targetExists(pathname)) {
       broken.push(`${pageRel} -> ${href}`);
     }
