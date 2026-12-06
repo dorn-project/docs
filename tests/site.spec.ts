@@ -5,6 +5,14 @@ import { expect, test } from '@playwright/test';
 const base = '/docs/';
 const production = 'https://dorn-project.github.io';
 
+test('llms.txt groups links under Docs and Optional', async ({ request }) => {
+  const response = await request.get(`${base}llms.txt`);
+  expect(response.ok()).toBeTruthy();
+  const body = await response.text();
+  expect(body).toMatch(/^## Docs\n\n- \[/m);
+  expect(body).toMatch(/^## Optional\n\n- \[Full documentation as Markdown\]\(https:\/\/dorn-project\.github\.io\/docs\/llms-full\.txt\)$/m);
+});
+
 test.describe('static output', () => {
   test.use({ javaScriptEnabled: false });
 

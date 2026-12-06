@@ -10,9 +10,13 @@ export const GET: APIRoute = async ({ site }) => {
   return new Response([
     '# Dorn documentation',
     '',
-    `- [Full documentation as Markdown](${new URL(`${base}llms-full.txt`, site)})`,
+    '## Docs',
     '',
     ...pages,
+    '',
+    '## Optional',
+    '',
+    `- [Full documentation as Markdown](${new URL(`${base}llms-full.txt`, site)})`,
     '',
   ].join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };
