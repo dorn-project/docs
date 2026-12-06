@@ -1,0 +1,102 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import HomeLayout from '@fumapress/astro/components/HomeLayout.astro';
+import { upstream } from '../lib/source';
+import { base } from '../lib/urls';
+
+const hasQuickstart = existsSync(join(upstream, 'docs/getting-started/quickstart.md'));
+const quickstartHref = hasQuickstart ? `${base}getting-started/quickstart/` : `${base}getting-started/`;
+---
+
+<HomeLayout title="Page not found">
+  <main class="dorn-not-found">
+    <p class="dorn-not-found-code">404</p>
+    <h1>Page not found</h1>
+    <p class="dorn-not-found-desc">
+      This page does not exist or may have moved. Try the documentation home, the quickstart guide, or search.
+    </p>
+    <div class="dorn-not-found-actions">
+      <a class="dorn-not-found-primary" href={base}>Docs home</a>
+      <a class="dorn-not-found-link" href={quickstartHref}>Quickstart</a>
+      <button type="button" id="dorn-404-search" class="dorn-not-found-link">
+        Search docs
+      </button>
+    </div>
+  </main>
+  <script is:inline>
+    document.getElementById('dorn-404-search')?.addEventListener('click', () => {
+      const trigger = document.querySelector('[aria-label="Open search"], [aria-label="Open Search"]');
+      if (trigger instanceof HTMLElement) {
+        trigger.click();
+      } else {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+      }
+    });
+  </script>
+</HomeLayout>
+
+<style>
+  .dorn-not-found {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 4rem 1.5rem;
+  }
+
+  .dorn-not-found-code {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--color-fd-muted-foreground);
+    margin: 0 0 0.5rem;
+  }
+
+  .dorn-not-found h1 {
+    font-size: clamp(1.5625rem, 1.35rem + 0.9vw, 1.953125rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--color-fd-foreground);
+    margin: 0 0 0.75rem;
+  }
+
+  .dorn-not-found-desc {
+    font-size: 1rem;
+    line-height: 1.62;
+    color: var(--color-fd-muted-foreground);
+    margin: 0 0 1.5rem;
+  }
+
+  .dorn-not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .dorn-not-found-primary,
+  .dorn-not-found-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid var(--color-fd-border);
+  }
+
+  .dorn-not-found-primary {
+    background-color: var(--color-fd-primary);
+    color: var(--color-fd-primary-foreground);
+    border-color: var(--color-fd-primary);
+  }
+
+  .dorn-not-found-link {
+    background-color: var(--color-fd-muted);
+    color: var(--color-fd-foreground);
+  }
+
+  .dorn-not-found-link:hover {
+    background-color: var(--color-fd-accent);
+  }
+</style>

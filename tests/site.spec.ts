@@ -30,10 +30,12 @@ test('llms-full.txt links to published docs, charts and upstream benchmark data'
   expect(body).toMatch(/\]\(https:\/\/github\.com\/dorn-project\/dorn\/blob\/[a-f0-9]{64}\//);
 });
 
-test('custom 404 page is branded and links back to docs home', async ({ page }) => {
+test('custom 404 page uses sentence case and links to home, quickstart and search', async ({ page }) => {
   await page.goto(`${base}404.html`);
-  await expect(page.getByRole('heading', { name: '404', level: 1 })).toBeVisible();
-  await expect(page.locator(`a[href="${base.slice(0, -1)}"], a[href="${base}"]`).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Page not found', level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Docs home' })).toHaveAttribute('href', base);
+  await expect(page.getByRole('link', { name: 'Quickstart' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Search docs' })).toBeVisible();
 });
 
 test.describe('static output', () => {
@@ -126,7 +128,7 @@ for (const width of [375, 768, 1280, 1920] as const) {
       test.use({ colorScheme, viewport: { width, height } });
 
       test('accessible without horizontal overflow and visible wordmark', async ({ page }) => {
-        await page.goto(`${base}configuration/`);
+        await page.goto(base);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
         const results = await new AxeBuilder({ page })
@@ -136,7 +138,15 @@ for (const width of [375, 768, 1280, 1920] as const) {
 
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
 
+        if (width >= 1280) {
+          const maxParagraphWidth = await page.locator('.prose p').evaluateAll((nodes) =>
+            Math.max(0, ...nodes.map((n) => n.getBoundingClientRect().width)),
+          );
+          expect(maxParagraphWidth).toBeLessThanOrEqual(720);
+        }
+
         await expect(page.locator('img[src*="dorn-wordmark"]')).toHaveCount(0);
+        await expect(page.locator('.dorn-wordmark svg title, .dorn-wordmark svg style')).toHaveCount(0);
         const wordmarkFill = await page.locator('.dorn-wordmark svg .ink').first().evaluate(
           (el) => getComputedStyle(el).fill,
         );
@@ -148,7 +158,7 @@ for (const width of [375, 768, 1280, 1920] as const) {
 
         if (process.env.DOCS_SCREENSHOTS) {
           await page.screenshot({
-            path: join(process.env.DOCS_SCREENSHOTS, `configuration-${width}-${colorScheme}.png`),
+            path: join(process.env.DOCS_SCREENSHOTS, `index-${width}-${colorScheme}.png`),
           });
         }
       });

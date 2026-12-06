@@ -8,7 +8,21 @@ import Docs from './src/layouts/Docs.astro';
 import { loadDocsSource, repoLinks, upstream, useTutorialAsHome } from './src/lib/source';
 
 const SITE_NAME = 'Dorn documentation';
-const wordmarkSvg = readFileSync(resolve('.dorn/public/dorn-wordmark.svg'), 'utf8');
+const wordmarkSvg = readFileSync(resolve('.dorn/public/dorn-wordmark.svg'), 'utf8')
+  .replace(/<title>[\s\S]*?<\/title>/g, '')
+  .replace(/<style>[\s\S]*?<\/style>/g, '');
+
+function collectTreeUrls(node: { type?: string; url?: string; index?: { url?: string }; children?: unknown[] }, out: Set<string>) {
+  if (node.url) out.add(node.url);
+  if (node.index?.url) out.add(node.index.url);
+  if (Array.isArray(node.children)) {
+    for (const child of node.children) {
+      if (child && typeof child === 'object') {
+        collectTreeUrls(child as Parameters<typeof collectTreeUrls>[0], out);
+      }
+    }
+  }
+}
 
 export const app = createPress(
   { docs: await loadDocsSource() },
@@ -57,6 +71,18 @@ export default app.config({
   },
   preset: recommendedPreset({
     rss: false,
+    sitemap: {
+      async getEntry(page) {
+        const tree = (await this.getLoader()).getPageTree(page.locale);
+        const navUrls = new Set<string>();
+        collectTreeUrls(tree as unknown as Parameters<typeof collectTreeUrls>[0], navUrls);
+        if (!navUrls.has(page.url)) return undefined;
+        return {
+          loc: this.absoluteUrl(page.url),
+          priority: 0.8,
+        };
+      },
+    },
     robots: {
       rules: [{ userAgent: '*', allow: '/docs/' }],
     },
@@ -112,6 +138,20 @@ export default app.config({
     },
   }),
   ui: {
+    providerProps: {
+      i18n: {
+        locale: 'en',
+        translations: {
+          'Skip to Content(skip link)': 'Skip to content',
+          'Collapse Sidebar(sidebar)(aria-label)': 'Collapse sidebar',
+          'Open Sidebar(sidebar)(aria-label)': 'Open sidebar',
+          'Open Search(search trigger)(aria-label)': 'Open search',
+          'Toggle Theme(theme switcher)(aria-label)': 'Toggle theme',
+          'Previous Page': 'Previous page',
+          'Next Page': 'Next page',
+        },
+      },
+    },
     layoutProps() {
       return {
         nav: {

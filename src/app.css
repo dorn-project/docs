@@ -63,12 +63,18 @@ html {
   width: auto;
 }
 
+.dorn-wordmark svg .ink {
+  fill: #18212b;
+}
+
 .dark .dorn-wordmark svg .ink {
   fill: #f0f3f6;
 }
 
-.light .dorn-wordmark svg .ink {
-  fill: #18212b;
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .dorn-wordmark svg .ink {
+    fill: #f0f3f6;
+  }
 }
 
 .dorn-nav-home-link {
@@ -117,12 +123,10 @@ html {
   line-height: 1.58;
   color: var(--color-fd-muted-foreground);
   max-width: 65ch;
-  margin-bottom: 1.75rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--color-fd-border);
+  margin-bottom: 1.25rem;
 }
 
-/* Reading typography, 65-75ch measure, 4px spacing rhythm */
+/* Reading typography, ~70ch measure, 4px spacing rhythm */
 .prose {
   font-size: 1rem;
   line-height: 1.62;
@@ -130,14 +134,8 @@ html {
   overflow-wrap: break-word;
 }
 
-.prose > p,
-.prose > ul,
-.prose > ol,
-.prose > blockquote,
-.prose > h2,
-.prose > h3,
-.prose > h4 {
-  max-width: 68ch;
+.prose :is(p, ul, ol, blockquote, h2, h3, h4) {
+  max-width: 70ch;
 }
 
 .prose p {
@@ -150,16 +148,12 @@ html {
   font-weight: 600;
   line-height: 1.28;
   letter-spacing: -0.02em;
-  margin-top: 2.5rem;
+  margin-top: 2.25rem;
   margin-bottom: 0.75rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--color-fd-border);
 }
 
-.prose > h2:first-child {
+.prose h2:first-child {
   margin-top: 0.25rem;
-  padding-top: 0;
-  border-top: none;
 }
 
 .prose h3 {
@@ -255,11 +249,15 @@ html {
   line-height: 1.6;
 }
 
+.prose figure.shiki pre {
+  padding-right: 3rem;
+}
+
 .prose pre .line {
   min-height: 1.6em;
 }
 
-/* Tables: 14px, tighter padding, no mid-token code breaks, flat scroll cue */
+/* Tables: 14px, tighter padding, no mid-token code breaks, edge scroll cue for overlay scrollbars */
 .prose .overflow-auto:has(> table),
 .prose .relative.overflow-auto:has(> table) {
   max-width: 100%;
@@ -271,6 +269,14 @@ html {
   border-radius: 0.25rem;
   margin-top: 1.25rem;
   margin-bottom: 1.5rem;
+  background:
+    linear-gradient(to right, var(--color-fd-background) 35%, transparent),
+    linear-gradient(to left, var(--color-fd-background) 35%, transparent) 100% 0,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--color-fd-foreground) 18%, transparent), transparent),
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--color-fd-foreground) 18%, transparent), transparent) 100% 0;
+  background-repeat: no-repeat;
+  background-size: 24px 100%, 24px 100%, 12px 100%, 12px 100%;
+  background-attachment: local, local, scroll, scroll;
 }
 
 .prose table {
@@ -319,18 +325,18 @@ html {
   }
 }
 
-/* Charts and images */
+/* Charts and images: fixed light card in both themes for WebKit dark-mode legibility */
 .prose img {
   max-width: 100%;
   height: auto;
 }
 
 .prose img[src$=".svg"] {
+  background-color: #fbfbfa;
   color-scheme: light;
-}
-
-.dark .prose img[src$=".svg"] {
-  color-scheme: dark;
+  padding: 1rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--color-fd-border);
 }
 
 /* Page source footer */
