@@ -13,6 +13,15 @@ test('llms.txt groups links under Docs and Optional', async ({ request }) => {
   expect(body).toMatch(/^## Optional\n\n- \[Full documentation as Markdown\]\(https:\/\/dorn-project\.github\.io\/docs\/llms-full\.txt\)$/m);
 });
 
+test('llms-full.txt links to published docs, charts and upstream benchmark data', async ({ request }) => {
+  const response = await request.get(`${base}llms-full.txt`);
+  expect(response.ok()).toBeTruthy();
+  const body = await response.text();
+  expect(body).toContain('](https://dorn-project.github.io/docs/solver/)');
+  expect(body).toContain('](https://dorn-project.github.io/docs/charts/resolution.svg)');
+  expect(body).toMatch(/\]\(https:\/\/github\.com\/dorn-project\/dorn\/blob\/[a-f0-9]{64}\/bench\/results\/compare\//);
+});
+
 test.describe('static output', () => {
   test.use({ javaScriptEnabled: false });
 

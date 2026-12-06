@@ -12,22 +12,25 @@ export const { upstream, blob, commit } = provenance;
 const docsDir = join(upstream, 'docs');
 const useTutorialAsHome = !['index.md', 'index.mdx'].some((file) => existsSync(join(docsDir, file)));
 
-function repoLinks() {
+export function repoLinks(publishedPage?: URL) {
   return (tree: Parameters<typeof visit>[0], file: { path: string }) => {
     visit(tree, ['link', 'image', 'definition'], (node) => {
       if (!('url' in node) || typeof node.url !== 'string') return;
-      if (/^(?:[a-z][a-z\d+.-]*:|\/|#)/i.test(node.url)) return;
-      const { pathname, search, hash } = new URL(node.url, `https://source.invalid/${relative(upstream, file.path)}`);
-      if (/^\/docs\/.*\.mdx?$/.test(pathname)) {
-        const slug = useTutorialAsHome && pathname === '/docs/getting-started.md'
-          ? ''
-          : pathname.slice('/docs/'.length).replace(/\.mdx?$/, '').replace(/(^|\/)index$/, '$1');
-        node.url = `${base}${slug}${slug && !slug.endsWith('/') ? '/' : ''}${search}${hash}`;
-      } else if (pathname.startsWith('/bench/charts/') && pathname.endsWith('.svg')) {
-        node.url = `${base}charts/${pathname.slice('/bench/charts/'.length)}${hash}`;
-      } else {
-        node.url = `${blob}${pathname}${search}${hash}`;
+      if (/^[a-z][a-z\d+.-]*:/i.test(node.url)) return;
+      if (!/^[\/#]/.test(node.url)) {
+        const { pathname, search, hash } = new URL(node.url, `https://source.invalid/${relative(upstream, file.path)}`);
+        if (/^\/docs\/.*\.mdx?$/.test(pathname)) {
+          const slug = useTutorialAsHome && pathname === '/docs/getting-started.md'
+            ? ''
+            : pathname.slice('/docs/'.length).replace(/\.mdx?$/, '').replace(/(^|\/)index$/, '$1');
+          node.url = `${base}${slug}${slug && !slug.endsWith('/') ? '/' : ''}${search}${hash}`;
+        } else if (pathname.startsWith('/bench/charts/') && pathname.endsWith('.svg')) {
+          node.url = `${base}charts/${pathname.slice('/bench/charts/'.length)}${search}${hash}`;
+        } else {
+          node.url = `${blob}${pathname}${search}${hash}`;
+        }
       }
+      if (publishedPage) node.url = new URL(node.url, publishedPage).href;
     });
   };
 }
