@@ -1,0 +1,52 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { base } from '../lib/urls';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  isIndex: boolean;
+}
+
+const { title, description, isIndex } = Astro.props;
+const name = isIndex ? title : `${title} | Dorn documentation`;
+const canonical = new URL(`${Astro.url.pathname.replace(/\/$/, '')}/`, Astro.site);
+const image = new URL(`${base}og.png`, Astro.site);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': isIndex ? 'SoftwareApplication' : 'TechArticle',
+  name: isIndex ? 'Dorn' : title,
+  url: canonical.href,
+  description,
+  image: image.href,
+  ...(isIndex
+    ? { applicationCategory: 'DeveloperApplication', operatingSystem: 'Linux, macOS, Windows' }
+    : { headline: title, inLanguage: 'en', isPartOf: new URL(base, Astro.site).href }),
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{name}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical.href} />
+    <link rel="icon" type="image/svg+xml" href={`${base}dorn-mark.svg`} />
+    <link rel="icon" type="image/png" sizes="32x32" href={`${base}favicon-32.png`} />
+    <link rel="apple-touch-icon" href={`${base}favicon-180.png`} />
+    <meta property="og:type" content={isIndex ? 'website' : 'article'} />
+    <meta property="og:site_name" content="Dorn documentation" />
+    <meta property="og:title" content={name} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={image.href} />
+    <meta property="og:image:alt" content="Dorn wordmark" />
+    <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
+    <ClientRouter />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
