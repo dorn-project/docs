@@ -2,11 +2,15 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import HomeLayout from '@fumapress/astro/components/HomeLayout.astro';
-import { upstream } from '../lib/source';
+import { upstream, useTutorialAsHome } from '../lib/source';
 import { base } from '../lib/urls';
 
 const hasQuickstart = existsSync(join(upstream, 'docs/getting-started/quickstart.md'));
-const quickstartHref = hasQuickstart ? `${base}getting-started/quickstart/` : `${base}getting-started/`;
+const quickstartHref = hasQuickstart
+  ? `${base}getting-started/quickstart/`
+  : useTutorialAsHome
+    ? base
+    : `${base}getting-started/`;
 ---
 
 <HomeLayout title="Page not found">
