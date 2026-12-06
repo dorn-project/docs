@@ -17,7 +17,7 @@ test('llms.txt indexes every page as Markdown', async ({ request }) => {
   const response = await request.get(`${base}llms.txt`);
   expect(response.ok()).toBeTruthy();
   const body = await response.text();
-  expect(body).toMatch(/^# Docs/m);
+  expect(body).toMatch(/^# (?:Docs|Dorn)\b/m);
   expect(body).toContain(`(${production}/docs/index.md)`);
 });
 
@@ -43,10 +43,10 @@ test.describe('static output', () => {
     const sitemap = await request.get(`${base}sitemap.xml`);
     expect(sitemap.ok()).toBeTruthy();
     const paths = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)]
-      .map(([, url]) => {
-        const pathname = new URL(url).pathname;
-        return pathname.endsWith('/') ? pathname : `${pathname}/`;
-      });
+      .map(([, url]) => new URL(url).pathname);
+    for (const path of paths) {
+      expect(path.endsWith('/'), path).toBeTruthy();
+    }
     expect(paths).toContain(base);
     expect(paths.length).toBeGreaterThan(1);
 
@@ -57,8 +57,7 @@ test.describe('static output', () => {
       expect((await page.goto(path))?.ok(), path).toBeTruthy();
       await expect(page.locator('h1')).toHaveCount(1);
 
-      const expectedCanonical = production + (path === base ? '/docs' : path.replace(/\/$/, ''));
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', expectedCanonical);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', production + path);
       await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
       const ldJson = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) || '{}');
       expect(ldJson['@context']).toBe('https://schema.org');
