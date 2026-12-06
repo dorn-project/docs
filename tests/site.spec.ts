@@ -14,7 +14,7 @@ test.describe('static output', () => {
     const paths = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)]
       .map(([, url]) => new URL(url).pathname);
     expect(paths).toContain(base);
-    expect(paths).toContain(`${base}reference/cli/`);
+    expect(paths).toContain(`${base}configuration/`);
 
     const ids = new Map<string, Set<string>>();
     const links = new Set<string>();
@@ -69,9 +69,9 @@ for (const mobile of [false, true]) {
     test.describe(`${mobile ? 'mobile' : 'desktop'} ${colorScheme}`, () => {
       test.use({ colorScheme, viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 950 } });
 
-      test('installation is accessible without horizontal overflow', async ({ page }) => {
-        await page.goto(`${base}installation/`);
-        await expect(page.getByRole('heading', { name: /^Installation/, level: 1 })).toBeVisible();
+      test('configuration is accessible without horizontal overflow', async ({ page }) => {
+        await page.goto(`${base}configuration/`);
+        await expect(page.getByRole('heading', { name: /^Configuration/, level: 1 })).toBeVisible();
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
           .analyze();
